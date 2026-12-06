@@ -31,13 +31,94 @@ A lightweight, reliable, and completely offline desktop utility designed to moni
 
 ---
 
-## How to Run on Linux (Right Now)
+## Windows Installation Guide (Step-by-Step for End Users)
 
-On your Linux system (Pop!_OS/Ubuntu), MediaFlow runs in **CLI Engine mode**.
+Anyone can download and run MediaFlow on **Windows 10 or Windows 11 (64-bit)** without installing Go, Node.js, or FFmpeg separately.
+
+### Step 1: Check System Requirements
+- **OS**: Windows 10 (64-bit) or Windows 11 (64-bit).
+- **Microsoft Edge WebView2 Runtime**: Pre-installed on Windows 11 and most updated Windows 10 PCs. If MediaFlow asks for WebView2 on launch, download and install the **Evergreen Standalone Installer** from [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/).
+
+### Step 2: Download the Release Bundle
+1. Go to the public **[MediaFlow Releases](https://github.com/mukkss/MediaFlow/releases)** page on GitHub.
+2. Under the latest release (e.g., `v1.0.0`), scroll to **Assets** and download **`MediaFlow-v1.0.0-windows-x64.zip`**.
+   > This single zip includes `MediaFlow.exe`, `ffmpeg.exe`, and `ffprobe.exe` — everything needed to run offline.
+
+### Step 3: Extract the Zip File
+1. Open your **Downloads** folder and locate `MediaFlow-v1.0.0-windows-x64.zip`.
+2. Right-click the `.zip` file and select **Extract All...**.
+3. Choose a permanent location (for example, `C:\MediaFlow\` or `Documents\MediaFlow\`) and click **Extract**.
+4. Open the extracted `MediaFlow_bundle` folder. Verify that `MediaFlow.exe`, `ffmpeg.exe`, and `ffprobe.exe` are all in the same folder (keep them together).
+
+### Step 4: Launch MediaFlow (First-Run SmartScreen Prompt)
+1. Double-click **`MediaFlow.exe`** inside the extracted folder.
+2. Because the binary is not signed with a paid commercial code-signing certificate, Windows Defender SmartScreen may show a **"Windows protected your PC"** popup on the first launch:
+   - Click **More info**
+   - Click **Run anyway**
+3. The MediaFlow desktop window will open, and a MediaFlow icon will appear in your **Windows System Tray** (bottom-right notification area).
+
+### Step 5: Add a Watch Folder & Start Converting
+1. In the MediaFlow window, click **Add Folder** and select the folder where you copy or import your camera photos/videos (or an SD card import folder).
+2. Drop or copy your camera files into that folder. MediaFlow automatically waits until file transfers finish, converts videos to mobile-ready **H.264 MP4** and RAW/HEIC/PNG/TIFF images to **JPEG**, and saves the results in a **`Converted/`** subfolder inside your watched folder.
+3. Your original files are **never modified or deleted**.
+4. **Background Mode**: Clicking the window's **X** (Close) button hides MediaFlow to the System Tray so conversions keep running in the background. Right-click the tray icon to **Open** the window again or **Quit** the app completely.
+
+### Step 6 (Optional): Desktop Shortcut & Run on Windows Startup
+- **Desktop Shortcut**: Right-click `MediaFlow.exe` -> **Show more options** (Windows 11) -> **Send to** -> **Desktop (create shortcut)**.
+- **Start Automatically with Windows**:
+  1. Press `Win + R`, type `shell:startup`, and press **Enter**.
+  2. Copy your `MediaFlow.exe` shortcut into the Startup folder that opens.
+
+---
+
+## Building from Source & Creating the Windows Installer (Developers)
+
+If you want to build the binaries from source or package a traditional Windows setup wizard (`MediaFlow_Setup_1.0.0.exe`):
+
+### Prerequisites on Windows:
+- **Go 1.26+**: [golang.org](https://go.dev/dl/)
+- **Node.js 18+**: [nodejs.org](https://nodejs.org/)
+- **Inno Setup 6+**: [jrsoftware.org/isdl.php](https://jrsoftware.org/isdl.php)
+- **FFmpeg 7.1 LGPL Static Build**: Download `ffmpeg-n7.1-latest-win64-lgpl-7.1.zip` from [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases).
+
+### Step-by-Step Build on Windows:
+
+1. **Clone the public repository**:
+   ```cmd
+   git clone https://github.com/mukkss/MediaFlow.git
+   cd MediaFlow
+   ```
+
+2. **Place FFmpeg in resources**:
+   Extract `ffmpeg.exe` and `ffprobe.exe` into:
+   ```text
+   MediaFlow\resources\ffmpeg\ffmpeg.exe
+   MediaFlow\resources\ffmpeg\ffprobe.exe
+   ```
+
+3. **Run the automated build script**:
+   Open PowerShell and run:
+   ```powershell
+   .\build\build.ps1
+   ```
+   *This automatically installs frontend packages, compiles Svelte via Vite, compiles `MediaFlow.exe`, and invokes Inno Setup (`ISCC.exe`).*
+
+4. **Run the Installer**:
+   The installer package will be output to:
+   ```text
+   bin\MediaFlow_Setup_1.0.0.exe
+   ```
+   Run `MediaFlow_Setup_1.0.0.exe` to install MediaFlow with Start Menu integration, optional desktop icon, and optional startup registration.
+
+---
+
+## How to Run on Linux (CLI Engine)
+
+On Linux (Pop!_OS/Ubuntu), MediaFlow runs in **CLI Engine mode**.
 
 ### 1. Test the Pre-built CLI Binary
 
-A compiled 64-bit Linux binary is already located in `bin/mediaflow`. Run:
+A compiled 64-bit Linux binary is located in `bin/mediaflow` (or downloadable from GitHub Releases). Run:
 
 ```bash
 # Display help and options
@@ -63,61 +144,6 @@ make test
 # Recompile the Linux CLI binary
 make build-cli
 ```
-
----
-
-## How to Install and Run on Windows (10 / 11)
-
-MediaFlow includes a desktop graphical application powered by **Wails v3** and **Svelte**, as well as an **Inno Setup** installer script.
-
-### Option A: Run the Standalone Windows Executable Directly
-
-A cross-compiled 64-bit Windows binary is already built at `bin/MediaFlow.exe` (17 MB, frontend Svelte assets embedded):
-
-1. Copy `bin/MediaFlow.exe` to your Windows PC (e.g. via USB or download from your GitHub repository).
-2. Ensure `ffmpeg.exe` and `ffprobe.exe` are placed either in the same folder as `MediaFlow.exe` or inside an `ffmpeg/` subfolder.
-3. Double-click `MediaFlow.exe`. The desktop dashboard will launch immediately.
-
----
-
-### Option B: Build the Windows Installer (`.exe`)
-
-To build the one-click installer (`MediaFlow_Setup_1.0.0.exe`) on a Windows machine:
-
-#### Prerequisites on Windows:
-- **Go 1.26+**: [golang.org](https://go.dev/dl/)
-- **Node.js 18+**: [nodejs.org](https://nodejs.org/)
-- **Inno Setup 6+**: [jrsoftware.org/isdl.php](https://jrsoftware.org/isdl.php)
-- **FFmpeg 7.1 LGPL Static Build**: Download `ffmpeg-n7.1-latest-win64-lgpl-7.1.zip` from [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases).
-
-#### Step-by-Step Build on Windows:
-
-1. **Clone the repository on Windows**:
-   ```cmd
-   git clone https://github.com/mukkss/MediaFlow.git
-   cd MediaFlow
-   ```
-
-2. **Place FFmpeg in resources**:
-   Extract `ffmpeg.exe` and `ffprobe.exe` into:
-   ```text
-   MediaFlow\resources\ffmpeg\ffmpeg.exe
-   MediaFlow\resources\ffmpeg\ffprobe.exe
-   ```
-
-3. **Run the automated build script**:
-   Open PowerShell and run:
-   ```powershell
-   .\build\build.ps1
-   ```
-   *This automatically installs frontend packages, compiles Svelte via Vite, compiles `MediaFlow.exe`, and invokes Inno Setup (`ISCC.exe`).*
-
-4. **Install**:
-   The installer package will be output to:
-   ```text
-   bin\MediaFlow_Setup_1.0.0.exe
-   ```
-   Run `MediaFlow_Setup_1.0.0.exe` to install MediaFlow with Start Menu integration, optional desktop icon, and optional startup registration.
 
 ---
 
